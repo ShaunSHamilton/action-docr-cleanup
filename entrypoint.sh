@@ -158,8 +158,17 @@ if [ "$BYPASS_CHECK" = false ]; then
   image_count_within_threshold=$(count_images_within_threshold)
 
   if [ "$image_count_within_threshold" -le 1 ]; then
+    keep_last_threshold=${KEEP_LAST:-0}
+
+    if [ "$len" -gt "$keep_last_threshold" ]; then
+      echo "ERROR: Safety check failed"
+      echo "  • No images found newer than $DAYS day(s), but $len tag(s) exist (keep_last: $keep_last_threshold)"
+      echo "  • This likely means the run interval exceeds the 'days' threshold — deletion was blocked to avoid unintended loss"
+      exit 1
+    fi
+
     echo "WARNING: Safety check failed"
-    echo "  • No images found newer than $DAYS day(s)"
+    echo "  • No images found newer than $DAYS day(s), and total tags ($len) do not exceed keep_last ($keep_last_threshold) — nothing to do"
     exit 0
   fi
 fi
